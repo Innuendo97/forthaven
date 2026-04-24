@@ -85,11 +85,37 @@ bool _listEq<T>(List<T> a, List<T> b) {
   return true;
 }
 
+/// Deep value-equality for [Map<String, Object?>] payloads.
+///
+/// Maps and lists are recursively compared by value; primitives and
+/// strings fall back to `==`. This is needed because [Entry.data] is
+/// reconstructed from JSON, where empty `<X>[]` and `<dynamic>[]` are
+/// not `==` even though they hold the same values.
 bool _mapEq(Map<String, Object?> a, Map<String, Object?> b) {
   if (a.length != b.length) return false;
   for (final key in a.keys) {
     if (!b.containsKey(key)) return false;
-    if (a[key] != b[key]) return false;
+    if (!_deepEq(a[key], b[key])) return false;
   }
   return true;
+}
+
+bool _deepEq(Object? a, Object? b) {
+  if (identical(a, b)) return true;
+  if (a is Map && b is Map) {
+    if (a.length != b.length) return false;
+    for (final k in a.keys) {
+      if (!b.containsKey(k)) return false;
+      if (!_deepEq(a[k], b[k])) return false;
+    }
+    return true;
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (!_deepEq(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  return a == b;
 }

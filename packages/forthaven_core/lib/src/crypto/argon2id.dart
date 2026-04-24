@@ -44,6 +44,11 @@ final class Argon2idParams {
       );
 
   /// Decode a 16-byte buffer produced by [encode].
+  ///
+  /// Decoded values are validated against safe bounds. Out-of-range
+  /// inputs (likely the result of a corrupted or tampered header) throw
+  /// [ArgumentError] before they can reach the Argon2 implementation,
+  /// which may crash natively on extreme parameters.
   factory Argon2idParams.decode(Uint8List bytes) {
     if (bytes.length != 16) {
       throw ArgumentError.value(
@@ -53,10 +58,42 @@ final class Argon2idParams {
       );
     }
     final view = ByteData.sublistView(bytes);
+    final memoryKiB = view.getUint32(0);
+    final iterations = view.getUint32(4);
+    final parallelism = view.getUint32(8);
+
+    // Hard bounds (design §4.3): defend against tampered headers and
+    // pathological inputs that would crash the underlying Argon2.
+    const minMemoryKiB = 1024; // 1 MiB
+    const maxMemoryKiB = 4 * 1024 * 1024; // 4 GiB
+    const maxIterations = 100;
+    const maxParallelism = 256;
+    if (memoryKiB < minMemoryKiB || memoryKiB > maxMemoryKiB) {
+      throw ArgumentError.value(
+        memoryKiB,
+        'memoryKiB',
+        'out of supported range [$minMemoryKiB, $maxMemoryKiB]',
+      );
+    }
+    if (iterations < 1 || iterations > maxIterations) {
+      throw ArgumentError.value(
+        iterations,
+        'iterations',
+        'out of supported range [1, $maxIterations]',
+      );
+    }
+    if (parallelism < 1 || parallelism > maxParallelism) {
+      throw ArgumentError.value(
+        parallelism,
+        'parallelism',
+        'out of supported range [1, $maxParallelism]',
+      );
+    }
+
     return Argon2idParams(
-      memoryKiB: view.getUint32(0),
-      iterations: view.getUint32(4),
-      parallelism: view.getUint32(8),
+      memoryKiB: memoryKiB,
+      iterations: iterations,
+      parallelism: parallelism,
     );
   }
 

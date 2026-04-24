@@ -49,15 +49,24 @@ final class VaultReader {
       throw InvalidVaultFormatException('unsupported AEAD_ID 0x$hex');
     }
 
-    final params = Argon2idParams.decode(
-      Uint8List.fromList(
-        Uint8List.sublistView(
-          bytes,
-          VaultFormat.kdfParamsOffset,
-          VaultFormat.kdfParamsOffset + VaultFormat.kdfParamsLength,
+    // Defensive: KDF_PARAMS bounds violations from a tampered or
+    // corrupted header surface as ArgumentError. Convert them to a
+    // domain exception so callers see consistent failure modes.
+    final Argon2idParams params;
+    try {
+      params = Argon2idParams.decode(
+        Uint8List.fromList(
+          Uint8List.sublistView(
+            bytes,
+            VaultFormat.kdfParamsOffset,
+            VaultFormat.kdfParamsOffset + VaultFormat.kdfParamsLength,
+          ),
         ),
-      ),
-    );
+      );
+      // ignore: avoid_catching_errors
+    } on ArgumentError catch (e) {
+      throw InvalidVaultFormatException('invalid KDF_PARAMS: ${e.message}');
+    }
     final salt = Uint8List.fromList(
       Uint8List.sublistView(
         bytes,
