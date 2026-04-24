@@ -6,3 +6,4 @@ library;
 
 export 'src/crypto/argon2id.dart';
 export 'src/crypto/secure_bytes.dart';
+export 'src/crypto/xchacha20_poly1305.dart';
