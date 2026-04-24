@@ -1,0 +1,17 @@
+name: forthaven_workspace
+description: >-
+  Forthaven monorepo workspace coordinator. Hosts root-level scripts
+  (benchmarks) and aggregates workspace packages.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.5.0
+
+workspace:
+  - packages/forthaven_core
+
+dev_dependencies:
+  cryptography: ^2.7.0
+  forthaven_core: any
+  very_good_analysis: ^6.0.0
