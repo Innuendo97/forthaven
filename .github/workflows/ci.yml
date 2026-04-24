@@ -1,0 +1,66 @@
+name: ci
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Resolve workspace
+        run: dart pub get
+
+      - name: Format check
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Static analysis
+        run: dart analyze --fatal-infos
+
+      - name: No-print lint (forthaven_core/lib)
+        run: |
+          if grep -rnE "\b(print|debugPrint)\(" packages/forthaven_core/lib; then
+            echo "::error::Sensitive logging primitive found in forthaven_core/lib"
+            exit 1
+          fi
+
+      - name: Run tests with coverage
+        working-directory: packages/forthaven_core
+        run: dart test --coverage=coverage
+
+      - name: Activate coverage tool
+        run: dart pub global activate coverage
+
+      - name: Format coverage to lcov
+        working-directory: packages/forthaven_core
+        run: |
+          dart pub global run coverage:format_coverage \
+            --lcov \
+            --in=coverage \
+            --out=coverage/lcov.info \
+            --packages=.dart_tool/package_config.json \
+            --report-on=lib
+
+      - name: Coverage gate (>=90% on crypto/ and vault/)
+        run: |
+          dart run .github/scripts/check_coverage.dart \
+            packages/forthaven_core/coverage/lcov.info \
+            90.0 \
+            lib/src/crypto/ \
+            lib/src/vault/
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcov
+          path: packages/forthaven_core/coverage/lcov.info

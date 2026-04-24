@@ -1,0 +1,16 @@
+name: slow-tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  slow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: dart pub get
+      - working-directory: packages/forthaven_core
+        run: dart test --tags slow --run-skipped
