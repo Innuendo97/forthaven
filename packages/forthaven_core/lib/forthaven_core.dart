@@ -4,4 +4,4 @@
 /// lives under `lib/src/` and must not be imported directly.
 library;
 
-// Exports added incrementally by subsequent tasks.
+export 'src/crypto/secure_bytes.dart';
