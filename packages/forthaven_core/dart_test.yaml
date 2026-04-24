@@ -1,0 +1,3 @@
+tags:
+  slow:
+    skip: "by default; opt in with --tags slow"
