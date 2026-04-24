@@ -8,8 +8,7 @@ class UnsupportedFormatVersionException implements Exception {
   UnsupportedFormatVersionException(this.version);
   final int version;
   @override
-  String toString() =>
-      'UnsupportedFormatVersionException: '
+  String toString() => 'UnsupportedFormatVersionException: '
       'format version $version is not supported';
 }
 

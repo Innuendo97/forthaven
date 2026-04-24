@@ -146,9 +146,8 @@ void main() {
       const packageRel = 'test/vault/golden/vault_v1_canonical.haven';
       const projectRel =
           'packages/forthaven_core/test/vault/golden/vault_v1_canonical.haven';
-      final file = File(packageRel).existsSync()
-          ? File(packageRel)
-          : File(projectRel);
+      final file =
+          File(packageRel).existsSync() ? File(packageRel) : File(projectRel);
       final bytes = await file.readAsBytes();
       final back = await VaultReader().decode(
         bytes: bytes,
