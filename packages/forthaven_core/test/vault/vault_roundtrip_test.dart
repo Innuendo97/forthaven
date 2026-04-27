@@ -139,13 +139,10 @@ void main() {
   });
 
   group('Golden file', () {
-    test('vault_v1_canonical.haven decodes to the canonical Vault', () async {
-      // dart test sets cwd to the package root; resolve from there
-      // first, fall back to the project-root path used by some
-      // workspace runners.
-      const packageRel = 'test/vault/golden/vault_v1_canonical.haven';
+    test('vault_v2_canonical.haven decodes to the canonical Vault', () async {
+      const packageRel = 'test/vault/golden/vault_v2_canonical.haven';
       const projectRel =
-          'packages/forthaven_core/test/vault/golden/vault_v1_canonical.haven';
+          'packages/forthaven_core/test/vault/golden/vault_v2_canonical.haven';
       final file =
           File(packageRel).existsSync() ? File(packageRel) : File(projectRel);
       final bytes = await file.readAsBytes();

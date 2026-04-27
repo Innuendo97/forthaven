@@ -1,8 +1,13 @@
 // Run with: dart run packages/forthaven_core/test/vault/golden/regenerate.dart
 //
-// Re-creates `vault_v1_canonical.haven` from the canonical fixture
+// Regenerates `vault_v2_canonical.haven` from the canonical fixture
 // using a deterministic Random for salt and nonce. Commit the
 // regenerated binary alongside any change to the fixture.
+//
+// `vault_v1_canonical.haven` is kept as a frozen historical fixture
+// from M1: the current VaultWriter only emits v2, so v1 cannot be
+// regenerated from this script. The v1 backward-compatibility test
+// reads that file directly to verify the v2 reader still decodes v1.
 
 import 'dart:io';
 import 'dart:math';
@@ -20,7 +25,7 @@ Future<void> main() async {
   );
   pwd.dispose();
   final out = File(
-    'packages/forthaven_core/test/vault/golden/vault_v1_canonical.haven',
+    'packages/forthaven_core/test/vault/golden/vault_v2_canonical.haven',
   );
   await out.writeAsBytes(bytes, flush: true);
   // ignore: avoid_print

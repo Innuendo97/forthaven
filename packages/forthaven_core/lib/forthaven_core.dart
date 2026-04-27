@@ -15,6 +15,7 @@ export 'src/model/settings.dart';
 export 'src/model/tag.dart';
 export 'src/model/tombstone.dart';
 export 'src/model/vault.dart';
+export 'src/vault/compression.dart';
 export 'src/vault/exceptions.dart';
 export 'src/vault/vault_codec.dart';
 export 'src/vault/vault_format.dart';

@@ -66,19 +66,23 @@ void main() {
     });
 
     test('flipping a NONCE byte fails', () async {
-      await expectTamperFails(VaultFormat.nonceOffset);
+      await expectTamperFails(VaultFormat.nonceOffsetV2);
       await expectTamperFails(
-        VaultFormat.nonceOffset + VaultFormat.nonceLength - 1,
+        VaultFormat.nonceOffsetV2 + VaultFormat.nonceLength - 1,
       );
     });
 
     test('flipping a CIPHERTEXT_LEN byte fails', () async {
-      await expectTamperFails(VaultFormat.ciphertextLenOffset);
+      await expectTamperFails(VaultFormat.ciphertextLenOffsetV2);
+    });
+
+    test('flipping COMPRESSION_ID fails', () async {
+      await expectTamperFails(VaultFormat.compressionIdOffsetV2);
     });
 
     test('flipping a ciphertext byte fails', () async {
       final bytes = await _seal();
-      bytes[VaultFormat.headerLength] ^= 0x01;
+      bytes[VaultFormat.headerLengthV2] ^= 0x01;
       expect(
         () => VaultReader().decode(
           bytes: bytes,

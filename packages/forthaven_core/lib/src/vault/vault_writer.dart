@@ -6,13 +6,23 @@ import 'package:forthaven_core/src/crypto/hkdf.dart';
 import 'package:forthaven_core/src/crypto/secure_bytes.dart';
 import 'package:forthaven_core/src/crypto/xchacha20_poly1305.dart';
 import 'package:forthaven_core/src/model/vault.dart';
+import 'package:forthaven_core/src/vault/compression.dart';
 import 'package:forthaven_core/src/vault/vault_codec.dart';
 import 'package:forthaven_core/src/vault/vault_format.dart';
 
+/// Encodes a [Vault] into the binary `.haven` v2 format.
+///
+/// By default the JSON payload is compressed with deflate (zlib) before
+/// encryption. Set [useCompression] to `false` to emit a v2 file with
+/// `COMPRESSION_ID = NONE` (still v2; the byte is present, marked as
+/// uncompressed). v1 files are no longer produced; readers continue to
+/// accept them.
 final class VaultWriter {
-  VaultWriter({Random? random}) : _random = random ?? Random.secure();
+  VaultWriter({Random? random, this.useCompression = true})
+      : _random = random ?? Random.secure();
 
   final Random _random;
+  final bool useCompression;
   final Argon2id _argon = Argon2id();
   final XChaCha20Poly1305 _aead = XChaCha20Poly1305();
 
@@ -37,11 +47,17 @@ final class VaultWriter {
       );
       final dataKey = SecureBytes.fromList(dataKeyBytes);
       try {
-        final plaintext = VaultCodec.encodeDeterministic(vault.toJson());
+        final json = VaultCodec.encodeDeterministic(vault.toJson());
+        final compressionId = useCompression
+            ? VaultFormat.compressionIdDeflate
+            : VaultFormat.compressionIdNone;
+        final plaintext =
+            useCompression ? Compression.deflateEncode(json) : json;
 
         final header = _buildHeader(
           params: params,
           salt: salt,
+          compressionId: compressionId,
           nonce: nonce,
           ciphertextLen: plaintext.length,
         );
@@ -80,10 +96,11 @@ final class VaultWriter {
   Uint8List _buildHeader({
     required Argon2idParams params,
     required Uint8List salt,
+    required int compressionId,
     required Uint8List nonce,
     required int ciphertextLen,
   }) {
-    final header = Uint8List(VaultFormat.headerLength)
+    final header = Uint8List(VaultFormat.headerLengthV2)
       ..setRange(
         VaultFormat.magicOffset,
         VaultFormat.magicOffset + VaultFormat.magicLength,
@@ -101,14 +118,15 @@ final class VaultWriter {
         salt,
       )
       ..[VaultFormat.aeadIdOffset] = VaultFormat.aeadIdXChaCha20Poly1305
+      ..[VaultFormat.compressionIdOffsetV2] = compressionId
       ..setRange(
-        VaultFormat.nonceOffset,
-        VaultFormat.nonceOffset + VaultFormat.nonceLength,
+        VaultFormat.nonceOffsetV2,
+        VaultFormat.nonceOffsetV2 + VaultFormat.nonceLength,
         nonce,
       );
     ByteData.sublistView(header)
-      ..setUint16(VaultFormat.formatVerOffset, VaultFormat.formatVersion)
-      ..setUint64(VaultFormat.ciphertextLenOffset, ciphertextLen);
+      ..setUint16(VaultFormat.formatVerOffset, VaultFormat.formatVersionV2)
+      ..setUint64(VaultFormat.ciphertextLenOffsetV2, ciphertextLen);
     return header;
   }
 }

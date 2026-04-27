@@ -10,7 +10,7 @@ void main() {
     test('rejects buffer shorter than minimum file', () async {
       expect(
         () => VaultReader().decode(
-          bytes: Uint8List(VaultFormat.headerLength - 1),
+          bytes: Uint8List(VaultFormat.headerLengthV1 - 1),
           passphrase: SecureBytes.fromList('p'.codeUnits),
         ),
         throwsA(isA<InvalidVaultFormatException>()),
@@ -18,7 +18,8 @@ void main() {
     });
 
     test('rejects buffer with wrong MAGIC', () async {
-      final bad = Uint8List(VaultFormat.headerLength + VaultFormat.tagLength);
+      final bad =
+          Uint8List(VaultFormat.headerLengthV2 + VaultFormat.tagLength);
       // Default 0-filled magic does not match "FORTHVEN".
       expect(
         () => VaultReader().decode(
