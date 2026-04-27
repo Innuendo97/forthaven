@@ -18,8 +18,7 @@ void main() {
     });
 
     test('rejects buffer with wrong MAGIC', () async {
-      final bad =
-          Uint8List(VaultFormat.headerLengthV2 + VaultFormat.tagLength);
+      final bad = Uint8List(VaultFormat.headerLengthV2 + VaultFormat.tagLength);
       // Default 0-filled magic does not match "FORTHVEN".
       expect(
         () => VaultReader().decode(

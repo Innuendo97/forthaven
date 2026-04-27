@@ -148,8 +148,7 @@ void main() {
       },
     );
 
-    test('preferRemote strategy overwrites and still records the conflict',
-        () {
+    test('preferRemote strategy overwrites and still records the conflict', () {
       final t = DateTime.utc(2026, 2);
       final localA = _entry(
         'a',

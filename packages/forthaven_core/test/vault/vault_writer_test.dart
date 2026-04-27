@@ -41,9 +41,8 @@ void main() {
         params: Argon2idParams.fast(),
       );
 
-      final ctLen =
-          ByteData.sublistView(out, VaultFormat.ciphertextLenOffsetV2)
-              .getUint64(0);
+      final ctLen = ByteData.sublistView(out, VaultFormat.ciphertextLenOffsetV2)
+          .getUint64(0);
       expect(
         out.length,
         equals(VaultFormat.headerLengthV2 + ctLen + VaultFormat.tagLength),
