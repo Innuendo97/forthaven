@@ -4,14 +4,16 @@ Forthaven, un vault personale cifrato cross-platform local-first.
 
 ## Stato
 
-Milestone M1 (crypto foundation) — completata.
+Milestone M2 (persistenza, compressione, merge) — completata.
 Vedi `docs/superpowers/specs/` per le specifiche e
 `docs/superpowers/plans/` per i piani di implementazione.
 
 ## Workspace
 
-- `packages/forthaven_core/` — core pure-Dart (crypto, vault format, model).
+- `packages/forthaven_core/` — core pure-Dart (crypto, vault format, model, merge).
   Vedi [packages/forthaven_core/README.md](packages/forthaven_core/README.md).
+- `packages/forthaven_persistence/` — file I/O atomico per `.haven` (richiede `dart:io`).
+  Vedi [packages/forthaven_persistence/README.md](packages/forthaven_persistence/README.md).
 - `scripts/bench_argon2.dart` — benchmark di calibrazione Argon2id.
 - `DECISIONS/` — Architecture Decision Records.
 

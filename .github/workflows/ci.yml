@@ -34,33 +34,68 @@ jobs:
             exit 1
           fi
 
-      - name: Run tests with coverage
-        working-directory: packages/forthaven_core
-        run: dart test --coverage=coverage
+      - name: No-print lint (forthaven_persistence/lib)
+        run: |
+          if grep -rnE "\b(print|debugPrint)\(" packages/forthaven_persistence/lib; then
+            echo "::error::Sensitive logging primitive found in forthaven_persistence/lib"
+            exit 1
+          fi
 
       - name: Activate coverage tool
         run: dart pub global activate coverage
 
-      - name: Format coverage to lcov
+      - name: Run forthaven_core tests with coverage
+        working-directory: packages/forthaven_core
+        run: dart test --coverage=coverage
+
+      - name: Format forthaven_core coverage to lcov
         working-directory: packages/forthaven_core
         run: |
           dart pub global run coverage:format_coverage \
             --lcov \
             --in=coverage \
             --out=coverage/lcov.info \
-            --packages=.dart_tool/package_config.json \
+            --package=. \
             --report-on=lib
 
-      - name: Coverage gate (>=90% on crypto/ and vault/)
+      - name: Coverage gate forthaven_core (>=90% on crypto/, vault/, merge/)
         run: |
           dart run .github/scripts/check_coverage.dart \
             packages/forthaven_core/coverage/lcov.info \
             90.0 \
             lib/src/crypto/ \
-            lib/src/vault/
+            lib/src/vault/ \
+            lib/src/merge/
 
-      - name: Upload coverage
+      - name: Run forthaven_persistence tests with coverage
+        working-directory: packages/forthaven_persistence
+        run: dart test --coverage=coverage
+
+      - name: Format forthaven_persistence coverage to lcov
+        working-directory: packages/forthaven_persistence
+        run: |
+          dart pub global run coverage:format_coverage \
+            --lcov \
+            --in=coverage \
+            --out=coverage/lcov.info \
+            --package=. \
+            --report-on=lib
+
+      - name: Coverage gate forthaven_persistence (>=80% on src/)
+        run: |
+          dart run .github/scripts/check_coverage.dart \
+            packages/forthaven_persistence/coverage/lcov.info \
+            80.0 \
+            lib/src/
+
+      - name: Upload coverage (forthaven_core)
         uses: actions/upload-artifact@v4
         with:
-          name: lcov
+          name: lcov-core
           path: packages/forthaven_core/coverage/lcov.info
+
+      - name: Upload coverage (forthaven_persistence)
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcov-persistence
+          path: packages/forthaven_persistence/coverage/lcov.info
