@@ -10,6 +10,7 @@ environment:
 
 workspace:
   - packages/forthaven_core
+  - packages/forthaven_persistence
 
 dev_dependencies:
   cryptography: ^2.7.0

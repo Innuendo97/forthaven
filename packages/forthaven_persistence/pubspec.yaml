@@ -1,0 +1,21 @@
+name: forthaven_persistence
+description: >-
+  File I/O wrapper for the .haven format. Provides atomic write
+  (tempfile + flush + rename) and rolling .haven.bak backup on top of
+  forthaven_core. Depends on dart:io.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.5.0
+
+resolution: workspace
+
+dependencies:
+  forthaven_core: any
+  path: ^1.9.0
+
+dev_dependencies:
+  coverage: ^1.9.0
+  test: ^1.25.0
+  very_good_analysis: ^6.0.0

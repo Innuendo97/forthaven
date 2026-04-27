@@ -11,6 +11,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  archive: ^4.0.0
   cryptography: ^2.7.0
   meta: ^1.15.0
 
